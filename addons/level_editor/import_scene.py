@@ -51,24 +51,39 @@ class MYADDON_OT_import_scene(bpy.types.Operator, bpy_extras.io_utils.ImportHelp
         
         # "Enemy" が名前に含まれるか、entity_type が Enemy なら敵、それ以外はPlayerSpawn
         if "Enemy" in name or entity_type == "Enemy":
-            # 赤いマテリアルの取得または作成
-            mat_name = "EnemySpawnMaterial"
+            is_counter = ("Counter" in name or "Counter" in entity_type)
+            is_formation = ("Formation" in name or "Drone" in name or "Wave" in name)
+
+            if is_counter:
+                mat_name = "CounterEnemySpawnMaterial"
+                mat_color = (0.85, 0.1, 0.9, 1.0)
+            elif is_formation:
+                mat_name = "FormationDroneSpawnMaterial"
+                mat_color = (0.1, 0.8, 1.0, 1.0)
+            else:
+                mat_name = "EnemySpawnMaterial"
+                mat_color = (1.0, 0.1, 0.1, 1.0)
+
             mat = bpy.data.materials.get(mat_name)
             if mat is None:
                 mat = bpy.data.materials.new(name=mat_name)
                 mat.use_nodes = True
                 principled = next((n for n in mat.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None)
                 if principled:
-                    principled.inputs[0].default_value = (1.0, 0.1, 0.1, 1.0)
+                    principled.inputs[0].default_value = mat_color
             
             # メッシュとオブジェクトを作成 (API経由)
             mesh = bpy.data.meshes.new(name="EnemyMesh")
             obj = bpy.data.objects.new(name, mesh)
             bpy.context.collection.objects.link(obj)
             
-            # 立方体形状を生成 (サイズ 1.5)
             bm = bmesh.new()
-            bmesh.ops.create_cube(bm, size=1.5)
+            if is_counter:
+                bmesh.ops.create_icosphere(bm, subdivisions=1, radius=0.9)
+            elif is_formation:
+                bmesh.ops.create_cube(bm, size=1.0)
+            else:
+                bmesh.ops.create_cube(bm, size=1.5)
             bm.to_mesh(mesh)
             bm.free()
             

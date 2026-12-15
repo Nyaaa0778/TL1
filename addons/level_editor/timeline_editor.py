@@ -1,4 +1,4 @@
-﻿import bpy
+import bpy
 import mathutils
 from .rail_drawer import evaluate_spline
 
@@ -245,6 +245,25 @@ class MYADDON_OT_create_formation_enemy_at_current_frame(bpy.types.Operator):
         return {'FINISHED'}
 
 
+class MYADDON_OT_create_counter_enemy_at_current_frame(bpy.types.Operator):
+    bl_idname = "myaddon.create_counter_enemy_at_current_frame"
+    bl_label = "カウンター敵(Counter)作成"
+    bl_description = "3Dカーソル位置にカウンターエネミー(Counter)出現ポイントを作成し、出現時間を現フレームに設定します"
+    bl_options = {"REGISTER", "UNDO"}
+
+    def execute(self, context):
+        bpy.ops.myaddon.spawn_counter_enemy_create_symbol('EXEC_DEFAULT')
+        obj = context.active_object
+        if obj:
+            obj.location = context.scene.cursor.location
+            frames_per_segment = context.scene.timeline_frames_per_segment
+            if frames_per_segment <= 0.001:
+                frames_per_segment = 100.0
+            obj["spawn_time"] = context.scene.frame_current / frames_per_segment
+            self.report({'INFO'}, f"新規カウンターエネミーを生成し、出現時間を {obj['spawn_time']:.3f} に設定しました")
+        return {'FINISHED'}
+
+
 # -----------------------------------------------------------------------------
 # プレビューカメラ制御とタイムラインハンドラー
 # -----------------------------------------------------------------------------
@@ -327,9 +346,11 @@ class VIEW3D_PT_spawn_timeline_editor(bpy.types.Panel):
         box_create = layout.box()
         box_create.label(text="Create Enemy at Current Frame", icon='ADD')
         
-        # 突進敵
+        # 突進敵 & カウンター敵
         row_rush = box_create.row(align=True)
         row_rush.operator("myaddon.create_enemy_at_current_frame", text="突進敵 (Rusher)", icon='FORWARD')
+        row_counter = box_create.row(align=True)
+        row_counter.operator("myaddon.create_counter_enemy_at_current_frame", text="カウンター敵 (Counter)", icon='MESH_ICOSPHERE')
 
         # 編隊ドローン（4パターン）
         box_create.label(text="編隊ドローン (Formation Drone):")
@@ -373,6 +394,8 @@ class VIEW3D_PT_spawn_timeline_editor(bpy.types.Panel):
             display_name = obj.name
             if "Formation" in obj.name or "Drone" in obj.name:
                 icon = 'SPHERE'
+            elif "Counter" in obj.name:
+                icon = 'MESH_ICOSPHERE'
             elif "Rusher" in obj.name:
                 icon = 'CONE'
 
@@ -420,6 +443,7 @@ classes = (
     MYADDON_OT_jump_to_spawn_time,
     MYADDON_OT_create_enemy_at_current_frame,
     MYADDON_OT_create_formation_enemy_at_current_frame,
+    MYADDON_OT_create_counter_enemy_at_current_frame,
     VIEW3D_PT_spawn_timeline_editor,
 )
 

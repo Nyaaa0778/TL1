@@ -1,4 +1,4 @@
-﻿import bpy
+import bpy
 import os
 
 class MYADDON_OT_spawn_import_symbol(bpy.types.Operator):
@@ -160,9 +160,46 @@ class MYADDON_OT_spawn_formation_enemy_create_symbol(bpy.types.Operator):
         return {'FINISHED'}
 
 
+class MYADDON_OT_spawn_counter_enemy_create_symbol(bpy.types.Operator):
+    bl_idname = "myaddon.spawn_counter_enemy_create_symbol"
+    bl_label = "カウンターエネミー出現ポイントの作成"
+    bl_description = "カウンターエネミー(Counter)の出現ポイントを作成します"
+    bl_options = {'REGISTER', 'UNDO'}
+
+    def execute(self, context):
+        # マゼンタ色マテリアルの取得または作成（Rusherの赤・Droneのシアンと明確に区別）
+        mat_name = "CounterEnemySpawnMaterial"
+        mat = bpy.data.materials.get(mat_name)
+        if mat is None:
+            mat = bpy.data.materials.new(name=mat_name)
+            mat.use_nodes = True
+            principled = next((n for n in mat.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None)
+            if principled:
+                principled.inputs[0].default_value = (0.85, 0.1, 0.9, 1.0)
+
+        # カウンター敵用の多面体シンボル（ICO球）
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=0.9)
+        obj = context.active_object
+        obj.name = "Enemy_Counter"
+        obj["type"] = "PlayerSpawn"
+
+        if len(obj.data.materials) == 0:
+            obj.data.materials.append(mat)
+        else:
+            obj.data.materials[0] = mat
+
+        frames_per_segment = getattr(context.scene, "timeline_frames_per_segment", 100.0)
+        if frames_per_segment <= 0.001:
+            frames_per_segment = 100.0
+        obj["spawn_time"] = context.scene.frame_current / frames_per_segment
+
+        return {'FINISHED'}
+
+
 classes = (
     MYADDON_OT_spawn_import_symbol,
     MYADDON_OT_spawn_create_symbol,
     MYADDON_OT_spawn_enemy_create_symbol,
     MYADDON_OT_spawn_formation_enemy_create_symbol,
+    MYADDON_OT_spawn_counter_enemy_create_symbol,
 )

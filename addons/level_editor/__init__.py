@@ -1,4 +1,4 @@
-﻿bl_info = {
+bl_info = {
     "name": "LevelEditor",
     "author": "Taro Kamata",
     "version": (1, 0),
@@ -45,6 +45,7 @@ def menu_func(self, context):
     self.layout.separator()
     self.layout.operator(spawn.MYADDON_OT_spawn_create_symbol.bl_idname, text="プレイヤー出現ポイント作成")
     self.layout.operator(spawn.MYADDON_OT_spawn_enemy_create_symbol.bl_idname, text="突進エネミー出現ポイント作成")
+    self.layout.operator(spawn.MYADDON_OT_spawn_counter_enemy_create_symbol.bl_idname, text="カウンターエネミー出現ポイント作成")
     self.layout.operator_menu_enum(
         spawn.MYADDON_OT_spawn_formation_enemy_create_symbol.bl_idname,
         "pattern",

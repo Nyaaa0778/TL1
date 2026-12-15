@@ -1,4 +1,4 @@
-﻿import bpy
+import bpy
 
 class TOPBAR_MT_my_menu(bpy.types.Menu):
     bl_idname = "TOPBAR_MT_my_menu"
@@ -16,6 +16,7 @@ class TOPBAR_MT_my_menu(bpy.types.Menu):
         # シンボル作成オペレータ
         self.layout.operator("myaddon.myaddon_ot_spawn_create_symbol", text="プレイヤー出現ポイント作成")
         self.layout.operator("myaddon.spawn_enemy_create_symbol", text="突進エネミー出現ポイント作成")
+        self.layout.operator("myaddon.spawn_counter_enemy_create_symbol", text="カウンターエネミー出現ポイント作成")
         
         # 編隊エネミーサブメニュー/オペレーター
         self.layout.operator_menu_enum(
